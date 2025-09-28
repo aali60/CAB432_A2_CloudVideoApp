@@ -1,0 +1,40 @@
+CAB432 A2 - Demo Script (aim for ~6 minutes recorded, edit down to <=8)
+
+Start recording.
+
+0:00 - 0:10 - Title screen: "CAB432 A2 - CloudVideoApp — demo by Amira Ali (n12076180)"
+
+0:10 - 0:30 - Show EC2 instance/Local server running briefly (terminal showing `npm start`).
+
+0:30 - 1:15 - Core 1: S3 (object storage)
+- Say: "S3 is used to store video files."
+- In AWS Console: show S3 bucket (or explain if console access restricted).
+- In app: click Upload -> choose small demo video -> press Upload.
+- After upload, show object appears in S3 console (or show successful presigned upload network request).
+
+1:15 - 2:00 - Core 2: DynamoDB (metadata)
+- Say: "DynamoDB is used to store video metadata."
+- In AWS Console: open DynamoDB table.
+- Upload video (same action) -> show new item in DynamoDB table.
+
+2:00 - 2:30 - Additional: S3 presigned URLs
+- Show browser DevTools Network tab while uploading; highlight pre-signed PUT request.
+
+2:30 - 3:00 - Additional: In-memory cache (if used)
+- Show redis-cli `keys *` before and after an action (or show no-op if not configured).
+
+3:00 - 4:00 - Authentication with Cognito
+- Show Cognito User Pool in AWS Console.
+- In app: Register new user, confirm via email (or manually mark confirmed in console for demo), log in, show JWT returned and API calls authorized.
+
+4:00 - 4:30 - Route53 DNS
+- Show app accessible at subdomain.cab432.com (or note if not set, show EC2 IP).
+
+4:30 - 5:30 - Quick walkthrough of code structure (open backend files briefly)
+- show upload handler, presigned URL generation, DynamoDB write, Cognito auth usage.
+
+5:30 - 6:00 - End: state where files are stored, mention response doc included.
+
+Stop recording.
+
+Fill timestamps into A2_response_to_criteria.md and submit video + code as required.

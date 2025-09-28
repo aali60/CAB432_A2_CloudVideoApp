@@ -1,0 +1,82 @@
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>CloudVideoApp Demo</title></head>
+<body>
+<h1>CloudVideoApp Demo</h1>
+
+<section>
+  <h2>Sign up / Login</h2>
+  <div>
+    <input id="username" placeholder="username">
+    <input id="email" placeholder="email">
+    <input id="password" type="password" placeholder="password">
+    <button onclick="signup()">Sign up</button>
+    <button onclick="login()">Login</button>
+  </div>
+  <pre id="authResult"></pre>
+</section>
+
+<section>
+  <h2>Upload video (presigned URL)</h2>
+  <input type="file" id="fileInput">
+  <button onclick="upload()">Upload</button>
+  <pre id="uploadResult"></pre>
+</section>
+
+<section>
+  <h2>Video list</h2>
+  <button onclick="list()">Refresh list</button>
+  <pre id="listResult"></pre>
+</section>
+
+<script>
+const apiBase = 'http://localhost:3000';
+
+async function signup(){
+  const username = document.getElementById('username').value;
+  const email = document.getElementById('email').value;
+  const password = document.getElementById('password').value;
+  const res = await fetch(apiBase + '/auth/signup', {
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({username,password,email})
+  });
+  document.getElementById('authResult').innerText = await res.text();
+}
+
+async function login(){
+  const username = document.getElementById('username').value;
+  const password = document.getElementById('password').value;
+  const res = await fetch(apiBase + '/auth/login', {
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({username,password})
+  });
+  document.getElementById('authResult').innerText = await res.text();
+}
+
+async function upload(){
+  const f = document.getElementById('fileInput').files[0];
+  if(!f){ alert('choose a file'); return; }
+  const key = 'demo/' + Date.now() + '-' + f.name;
+  const presignRes = await fetch(apiBase + '/videos/presign', {
+    method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({key, contentType: f.type})
+  });
+  const pr = await presignRes.json();
+  if(!pr.success){ document.getElementById('uploadResult').innerText = JSON.stringify(pr); return; }
+  const url = pr.url;
+  // upload directly to S3
+  const putRes = await fetch(url, { method: 'PUT', headers: {'Content-Type': f.type}, body: f });
+  if(!putRes.ok){ document.getElementById('uploadResult').innerText = 'Upload failed: ' + putRes.status; return; }
+  // Save metadata
+  const metadata = { id: key, filename: f.name, uploadedAt: new Date().toISOString() };
+  await fetch(apiBase + '/videos/metadata', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(metadata) });
+  document.getElementById('uploadResult').innerText = 'Upload successful and metadata saved';
+}
+
+async function list(){
+  const res = await fetch(apiBase + '/videos');
+  const j = await res.json();
+  document.getElementById('listResult').innerText = JSON.stringify(j, null, 2);
+}
+</script>
+</body>
+</html>
